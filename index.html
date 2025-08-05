@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake - Classic Mac</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Chicago&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Monaco', 'Courier New', monospace;
+            background: #c0c0c0;
+            background-image: 
+                radial-gradient(circle at 1px 1px, rgba(255,255,255,.15) 1px, transparent 0);
+            background-size: 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #000;
+        }
+
+        .mac-window {
+            background: #c0c0c0;
+            border: 2px outset #c0c0c0;
+            box-shadow: 
+                inset 1px 1px 0px rgba(255,255,255,0.8),
+                inset -1px -1px 0px rgba(128,128,128,0.8),
+                2px 2px 4px rgba(0,0,0,0.3);
+            width: 600px;
+            min-height: 500px;
+        }
+
+        .title-bar {
+            background: linear-gradient(to bottom, #dfdfdf 0%, #c0c0c0 100%);
+            border-bottom: 1px solid #808080;
+            padding: 4px 8px;
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .window-controls {
+            width: 12px;
+            height: 12px;
+            border: 1px outset #c0c0c0;
+            margin-right: 8px;
+            background: #c0c0c0;
+        }
+
+        .game-container {
+            padding: 16px;
+            text-align: center;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 8px 12px;
+            background: #e0e0e0;
+            border: 1px inset #c0c0c0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .score {
+            color: #000080;
+        }
+
+        .lives {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .heart {
+            color: #ff0000;
+            font-size: 16px;
+        }
+
+        .game-board {
+            width: 400px;
+            height: 400px;
+            border: 2px inset #c0c0c0;
+            background: #ffffff;
+            margin: 0 auto 16px;
+            position: relative;
+            background-image: 
+                linear-gradient(rgba(0,0,0,.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .snake-segment {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: #000080;
+            border: 1px solid #000040;
+            border-radius: 2px;
+        }
+
+        .snake-head {
+            background: linear-gradient(135deg, #0000ff 0%, #000080 100%);
+            border: 1px solid #000040;
+        }
+
+        .fruit {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8IS0tIERpYW1vbmQgc2hhcGUgLS0+CiAgPHBhdGggZD0iTTkgMUwxNSA5TDkgMTdMMyA5WiIgZmlsbD0idXJsKCNncmFkaWVudCkiIHN0cm9rZT0iIzMzMzMzMyIgc3Ryb2tlLXdpZHRoPSIwLjUiLz4KICA8IS0tIEZhY2UgZWxlbWVudHMgLS0+CiAgPCEtLSBFeWVzIC0tPgogIDxyZWN0IHg9IjYuNSIgeT0iNi41IiB3aWR0aD0iMSIgaGVpZ2h0PSIyIiBmaWxsPSIjMDAwIi8+CiAgPHJlY3QgeD0iMTAuNSIgeT0iNi41IiB3aWR0aD0iMSIgaGVpZ2h0PSIyIiBmaWxsPSIjMDAwIi8+CiAgPCEtLSBNb3V0aCAtLT4KICA8cGF0aCBkPSJNNi41IDExQzcuNSAxMi41IDEwLjUgMTIuNSAxMS41IDExIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMC44IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8IS0tIE5vc2UgLS0+CiAgPGxpbmUgeDE9IjkiIHkxPSI4LjUiIHgyPSI5IiB5Mj0iMTAuNSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjAuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgCiAgPCEtLSBHcmFkaWVudCBkZWZpbml0aW9uIC0tPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJncmFkaWVudCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM4Q0JGRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiM2NjlERkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjNDA3Q0ZGIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KPC9zdmc+');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .controls {
+            margin-top: 16px;
+            padding: 12px;
+            background: #e0e0e0;
+            border: 1px inset #c0c0c0;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .game-over, .start-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #c0c0c0;
+            border: 2px outset #c0c0c0;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+            z-index: 100;
+        }
+
+        .game-over h2, .start-screen h2 {
+            margin-bottom: 12px;
+            color: #800000;
+        }
+
+        .start-screen h2 {
+            color: #000080;
+        }
+
+        .mac-button {
+            background: #c0c0c0;
+            border: 2px outset #c0c0c0;
+            padding: 4px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            margin: 4px;
+            font-family: inherit;
+        }
+
+        .mac-button:active {
+            border: 2px inset #c0c0c0;
+        }
+
+        .mac-button:hover {
+            background: #d0d0d0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .blinking {
+            animation: blink 0.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="mac-window">
+        <div class="title-bar">
+            <div class="window-controls"></div>
+            ETH OS - Snake Classic Game
+        </div>
+        
+        <div class="game-container">
+            <div class="status-bar">
+                <div class="score">$AIR: <span id="score">0</span></div>
+                <div class="lives">
+                    Lives: 
+                    <span id="hearts">
+                        <span class="heart">♥</span>
+                        <span class="heart">♥</span>
+                        <span class="heart">♥</span>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="game-board" id="gameBoard">
+                <div id="startScreen" class="start-screen">
+                    <h2>ETH OS - Snake Classic</h2>
+                    <p>Use arrow keys to move</p>
+                    <p>Collect ethos logo to earn $AIR</p>
+                    <p>You have 3 lives - don't hit walls or yourself!</p>
+                    <button class="mac-button" onclick="startGame()">Start Game</button>
+                </div>
+                
+                <div id="gameOver" class="game-over hidden">
+                    <h2>Game Over!</h2>
+                    <p>You Got $AIR: <span id="finalScore">0</span></p>
+                    <button class="mac-button" onclick="tryAgain()">Try Again</button>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <strong>Controls:</strong> Use arrow keys to move the snake<br>
+                <strong>Objective:</strong> Collect ethos logo to earn $AIR and grow longer<br>
+                <strong>Warning:</strong> Don't hit walls or yourself!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class SnakeGame {
+            constructor() {
+                this.canvas = document.getElementById('gameBoard');
+                this.scoreElement = document.getElementById('score');
+                this.heartsElement = document.getElementById('hearts');
+                this.gameOverElement = document.getElementById('gameOver');
+                this.startScreenElement = document.getElementById('startScreen');
+                this.finalScoreElement = document.getElementById('finalScore');
+                
+                this.gridSize = 20;
+                this.tileCount = 20;
+                this.gameStarted = false;
+                
+                this.reset();
+                this.bindEvents();
+            }
+            
+            reset() {
+                this.snake = [
+                    { x: 10, y: 10 }
+                ];
+                this.food = { x: 5, y: 5 };
+                this.dx = 0;
+                this.dy = 0;
+                this.score = 0;
+                this.lives = 3;
+                this.gameRunning = false;
+                this.gameStarted = false;
+                this.updateDisplay();
+                this.generateFood();
+                this.showStartScreen();
+            }
+            
+            showStartScreen() {
+                this.startScreenElement.classList.remove('hidden');
+                this.gameOverElement.classList.add('hidden');
+            }
+            
+            start() {
+                this.gameStarted = true;
+                this.gameRunning = true;
+                this.startScreenElement.classList.add('hidden');
+                this.gameOverElement.classList.add('hidden');
+                this.gameLoop();
+            }
+            
+            bindEvents() {
+                document.addEventListener('keydown', (e) => {
+                    if (!this.gameRunning || !this.gameStarted) return;
+                    
+                    switch(e.key) {
+                        case 'ArrowUp':
+                            if (this.dy !== 1) {
+                                this.dx = 0;
+                                this.dy = -1;
+                            }
+                            break;
+                        case 'ArrowDown':
+                            if (this.dy !== -1) {
+                                this.dx = 0;
+                                this.dy = 1;
+                            }
+                            break;
+                        case 'ArrowLeft':
+                            if (this.dx !== 1) {
+                                this.dx = -1;
+                                this.dy = 0;
+                            }
+                            break;
+                        case 'ArrowRight':
+                            if (this.dx !== -1) {
+                                this.dx = 1;
+                                this.dy = 0;
+                            }
+                            break;
+                    }
+                    e.preventDefault();
+                });
+            }
+            
+            gameLoop() {
+                if (this.gameRunning && this.gameStarted) {
+                    this.update();
+                    this.draw();
+                }
+                if (this.gameStarted) {
+                    setTimeout(() => this.gameLoop(), 150);
+                }
+            }
+            
+            update() {
+                if (this.dx === 0 && this.dy === 0) return;
+                
+                const head = { x: this.snake[0].x + this.dx, y: this.snake[0].y + this.dy };
+                
+                // Check wall collision
+                if (head.x < 0 || head.x >= this.tileCount || head.y < 0 || head.y >= this.tileCount) {
+                    this.loseLife();
+                    return;
+                }
+                
+                // Check self collision
+                for (let segment of this.snake) {
+                    if (head.x === segment.x && head.y === segment.y) {
+                        this.loseLife();
+                        return;
+                    }
+                }
+                
+                this.snake.unshift(head);
+                
+                // Check food collision
+                if (head.x === this.food.x && head.y === this.food.y) {
+                    this.score += 10;
+                    this.generateFood();
+                    this.updateDisplay();
+                } else {
+                    this.snake.pop();
+                }
+            }
+            
+            loseLife() {
+                this.lives--;
+                this.updateDisplay();
+                
+                if (this.lives <= 0) {
+                    this.gameOver();
+                } else {
+                    // Reset snake position but keep score
+                    this.snake = [{ x: 10, y: 10 }];
+                    this.dx = 0;
+                    this.dy = 0;
+                    this.blinkHearts();
+                }
+            }
+            
+            blinkHearts() {
+                this.heartsElement.classList.add('blinking');
+                setTimeout(() => {
+                    this.heartsElement.classList.remove('blinking');
+                }, 1000);
+            }
+            
+            generateFood() {
+                do {
+                    this.food = {
+                        x: Math.floor(Math.random() * this.tileCount),
+                        y: Math.floor(Math.random() * this.tileCount)
+                    };
+                } while (this.snake.some(segment => segment.x === this.food.x && segment.y === this.food.y));
+            }
+            
+            draw() {
+                // Clear board but keep overlay elements
+                const overlays = this.canvas.querySelectorAll('.game-over, .start-screen');
+                this.canvas.innerHTML = '';
+                
+                // Re-add overlays
+                overlays.forEach(overlay => this.canvas.appendChild(overlay));
+                
+                // Only draw game elements if game is running
+                if (!this.gameRunning && !this.gameStarted) return;
+                
+                // Draw snake
+                this.snake.forEach((segment, index) => {
+                    const segmentElement = document.createElement('div');
+                    segmentElement.className = index === 0 ? 'snake-segment snake-head' : 'snake-segment';
+                    segmentElement.style.left = segment.x * this.gridSize + 'px';
+                    segmentElement.style.top = segment.y * this.gridSize + 'px';
+                    this.canvas.appendChild(segmentElement);
+                });
+                
+                // Draw food
+                const foodElement = document.createElement('div');
+                foodElement.className = 'fruit';
+                foodElement.style.left = this.food.x * this.gridSize + 'px';
+                foodElement.style.top = this.food.y * this.gridSize + 'px';
+                this.canvas.appendChild(foodElement);
+            }
+            
+            updateDisplay() {
+                this.scoreElement.textContent = this.score;
+                
+                // Update hearts
+                let heartsHTML = '';
+                for (let i = 0; i < 3; i++) {
+                    if (i < this.lives) {
+                        heartsHTML += '<span class="heart">♥</span>';
+                    } else {
+                        heartsHTML += '<span class="heart" style="color: #808080;">♡</span>';
+                    }
+                }
+                this.heartsElement.innerHTML = heartsHTML;
+            }
+            
+            gameOver() {
+                this.gameRunning = false;
+                this.gameStarted = false;
+                this.finalScoreElement.textContent = this.score;
+                this.gameOverElement.classList.remove('hidden');
+                
+                // Make sure the game over screen is visible
+                console.log('Game Over! Lives:', this.lives, 'Score:', this.score);
+            }
+            
+            restart() {
+                this.gameOverElement.classList.add('hidden');
+                this.startScreenElement.classList.add('hidden');
+                this.reset();
+            }
+        }
+        
+        // Initialize game
+        let game;
+        
+        window.onload = () => {
+            game = new SnakeGame();
+        };
+        
+        function startGame() {
+            game.start();
+        }
+        
+        function tryAgain() {
+            game.restart();
+        }
+    </script>
+</body>
+</html>
